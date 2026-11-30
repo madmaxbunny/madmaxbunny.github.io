@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""
+DEV LION (madmaxbunny.github.io) Automated Blog Post Validator & Publisher
+Usage:
+  1. Validate all posts:
+     python3 tools/publish_post.py --verify
+  2. Next available post number:
+     python3 tools/publish_post.py --next-id
+  3. Validate and auto-publish (git commit & push):
+     python3 tools/publish_post.py --publish "Commit summary message"
+"""
+
+import argparse
+import glob
+import os
+import re
+import subprocess
+import sys
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+POSTS_DIR = os.path.join(BASE_DIR, "_posts")
+
+VALID_TAXONOMY = {
+    "Backend & Enterprise": {
+        "Java & Spring",
+        "Enterprise Integration",
+        "Architecture & Patterns",
+    },
+    "Infrastructure & DevOps": {
+        "Cloud & Linux",
+        "Containers & CI/CD",
+        "Observability & Monitoring",
+        "Network & Security",
+    },
+    "Database & Data Engineering": {
+        "RDBMS & Performance",
+        "Search & Time-Series",
+    },
+    "AI & Mobile Engineering": {
+        "AI & Agent Systems",
+        "Mobile & Android",
+    },
+}
+
+EMOJI_PATTERN = re.compile(
+    "["
+    "\U0001F600-\U0001F64F"
+    "\U0001F300-\U0001F5FF"
+    "\U0001F680-\U0001F6FF"
+    "\U0001F1E0-\U0001F1FF"
+    "\U00002702-\U000027B0"
+    "\U0001F900-\U0001F9FF"
+    "]+",
+    flags=re.UNICODE,
+)
+
+
+def get_next_post_id() -> int:
+    max_id = 200
+    for path in glob.glob(os.path.join(POSTS_DIR, "*.md")):
+        bn = os.path.basename(path)
+        m = re.match(r"^\d{4}-\d{2}-\d{2}-(\d+)-", bn)
+        if m:
+            pid = int(m.group(1))
+            if pid > max_id:
+                max_id = pid
+    return max_id + 1
+
+
+def verify_all_posts() -> bool:
+    posts = sorted(glob.glob(os.path.join(POSTS_DIR, "*.md")))
+    errors = []
+
+    for path in posts:
+        bn = os.path.basename(path)
+        content = open(path, encoding="utf-8").read()
+        if not content.startswith("---\n"):
+            errors.append(f"{bn}: Missing YAML front matter start")
+            continue
+
+        parts = content.split("---", 2)
+        if len(parts) < 3:
+            errors.append(f"{bn}: Malformed YAML front matter")
+            continue
+
+        fm, body = parts[1], parts[2].strip()
+
+        for key in ("title:", "date:", "categories:", "tags:"):
+            if key not in fm:
+                errors.append(f"{bn}: Missing required front matter field '{key}'")
+
+        cats = [c.strip().strip("'\"") for c in re.findall(r"^\s*-\s*(.+)$", fm.split("tags:")[0], re.MULTILINE)]
+        if len(cats) < 2:
+            errors.append(f"{bn}: Must specify [Top Category, Sub Category], found {cats}")
+        else:
+            top_cat, sub_cat = cats[0], cats[1]
+            if top_cat not in VALID_TAXONOMY:
+                errors.append(f"{bn}: Invalid top category '{top_cat}'")
+            elif sub_cat not in VALID_TAXONOMY[top_cat]:
+                errors.append(f"{bn}: Invalid sub category '{sub_cat}' under '{top_cat}'")
+
+        if "> **[핵심 요약]**" not in body:
+            errors.append(f"{bn}: Missing '> **[핵심 요약]**' executive summary block")
+
+        if ("{{" in body or "{%" in body) and "{% raw %}" not in body:
+            errors.append(f"{bn}: Unescaped Liquid syntax '{{{{' or '{{%' found without {{% raw %}}")
+
+        if EMOJI_PATTERN.search(content):
+            errors.append(f"{bn}: Emoji character detected (violates no-emoji style rule)")
+
+        for img in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", body):
+            if not img.startswith("http") and not img.startswith("/"):
+                errors.append(f"{bn}: Relative image path '{img}' (use '/assets/img/...' instead)")
+            elif img.startswith("/"):
+                full_img = os.path.join(BASE_DIR, img.lstrip("/"))
+                if not os.path.exists(full_img):
+                    errors.append(f"{bn}: Referenced image does not exist: '{img}'")
+
+    if errors:
+        print(f"[FAILED] Found {len(errors)} validation error(s):", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return False
+
+    print(f"[OK] All {len(posts)} posts passed DEV LION senior engineering validation.")
+    return True
+
+
+def publish_changes(message: str) -> int:
+    if not verify_all_posts():
+        return 1
+
+    subprocess.run(["git", "add", "_posts/", "_tabs/", "assets/", "tools/"], cwd=BASE_DIR, check=True)
+    status = subprocess.check_output(["git", "status", "--porcelain"], cwd=BASE_DIR, text=True).strip()
+    if not status:
+        print("[INFO] Working tree clean. Nothing to publish.")
+        return 0
+
+    subprocess.run(["git", "commit", "-m", message], cwd=BASE_DIR, check=True)
+    subprocess.run(["git", "push", "origin", "main"], cwd=BASE_DIR, check=True)
+    print("[SUCCESS] Pushed to origin/main. GitHub Actions pages-deploy triggered.")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description="DEV LION Blog Validator & Auto-Publisher")
+    parser.add_argument("--verify", action="store_true", help="Validate all posts against style & taxonomy rules")
+    parser.add_argument("--next-id", action="store_true", help="Print the next available post sequence number")
+    parser.add_argument("--publish", type=str, metavar="MSG", help="Verify, commit, and push changes to GitHub Pages")
+    args = parser.parse_args()
+
+    if args.next_id:
+        print(get_next_post_id())
+        return 0
+    if args.publish:
+        return publish_changes(args.publish)
+    return 0 if verify_all_posts() else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
