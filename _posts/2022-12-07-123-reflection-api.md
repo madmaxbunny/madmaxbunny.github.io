@@ -1,5 +1,5 @@
 ---
-title: "Java Reflection API 내부 동작 원리와 런타임 메타데이터 제어 및 성능 트레이드오프"
+title: "Java Reflection API 동작 원리와 성능 트레이드오프"
 date: 2022-12-07 00:11:07 +0900
 categories:
   - Backend & Enterprise

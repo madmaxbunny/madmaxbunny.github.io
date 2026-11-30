@@ -1,5 +1,5 @@
 ---
-title: "Android HttpURLConnection의 setDoOutput(true) 호출 시 GET 요청이 POST로 강제 전환되는 내부 원리 분석"
+title: "Android HttpURLConnection의 setDoOutput 이슈 분석"
 date: 2022-11-19 16:09:32 +0900
 categories:
   - AI & Mobile Engineering

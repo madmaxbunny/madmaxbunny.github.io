@@ -1,5 +1,5 @@
 ---
-title: "Oracle PL/SQL 데이터베이스 트리거(Trigger) 아키텍처: 문장·행 수준 실행 순서와 트랜잭션 주의사항"
+title: "Oracle PL/SQL 트리거 실행 순서와 트랜잭션 주의사항"
 date: 2014-01-03 09:34:32 +0900
 categories:
   - Database & Data Engineering

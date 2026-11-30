@@ -89,6 +89,13 @@ def verify_all_posts() -> bool:
             if key not in fm:
                 errors.append(f"{bn}: Missing required front matter field '{key}'")
 
+        # Enforce concise title length (<= 48 chars)
+        title_m = re.search(r"^title:\s*(.+)$", fm, re.MULTILINE)
+        if title_m:
+            t_str = title_m.group(1).strip().strip("'\"")
+            if len(t_str) > 48:
+                errors.append(f"{bn}: Title too long ({len(t_str)} chars > 48 limit): '{t_str}'")
+
         # Check informal Korean endings (~해요, ~예요, ~네요, ~어요)
         informal_matches = re.findall(r"[가-힣]+(?:해요|예요|네요|어요|할게요|볼게요)\.", body)
         if informal_matches:

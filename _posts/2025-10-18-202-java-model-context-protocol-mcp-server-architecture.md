@@ -1,5 +1,5 @@
 ---
-title: "Pure Java 기반 Model Context Protocol(MCP) 서버 아키텍처 설계와 Claude Desktop 연동"
+title: "Pure Java 기반 MCP 서버 아키텍처 설계와 Claude 연동"
 date: 2025-10-18 11:30:00 +0900
 categories:
   - AI & Mobile Engineering

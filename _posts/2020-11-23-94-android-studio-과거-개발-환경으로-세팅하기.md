@@ -1,5 +1,5 @@
 ---
-title: "Android 레거시 프로젝트 유지보수를 위한 Gradle Plugin·BuildTools 다운그레이드 및 AndroidX 역마이그레이션"
+title: "Android 레거시 프로젝트 빌드 환경 다운그레이드 가이드"
 date: 2020-11-23 02:00:45 +0900
 categories:
   - AI & Mobile Engineering

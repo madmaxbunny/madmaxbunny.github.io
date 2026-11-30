@@ -1,5 +1,5 @@
 ---
-title: "Spring Boot 3 & Micrometer 기반 Prometheus·Grafana 관측성(Observability) 파이프라인 구축"
+title: "Spring Boot 3 기반 Prometheus·Grafana 모니터링 구축"
 date: 2024-06-07 23:52:56 +0900
 categories:
   - Infrastructure & DevOps

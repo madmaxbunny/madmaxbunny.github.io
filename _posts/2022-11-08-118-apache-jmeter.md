@@ -1,5 +1,5 @@
 ---
-title: "Apache JMeter 기반 대용량 트래픽 부하 테스트 설계: Thread Group·CSV 파라미터화·성능 지표 분석"
+title: "Apache JMeter 대용량 트래픽 부하 테스트 시나리오 설계"
 date: 2022-11-08 23:50:03 +0900
 categories:
   - Infrastructure & DevOps

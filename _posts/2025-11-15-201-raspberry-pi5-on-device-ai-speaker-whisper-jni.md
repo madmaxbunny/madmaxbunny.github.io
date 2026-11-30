@@ -1,5 +1,5 @@
 ---
-title: "Raspberry Pi 5 기반 온디바이스 AI 음성 비서(AiSpeaker4) 아키텍처: Whisper.cpp JNI 추론과 SSH Direct-Deploy 파이프라인"
+title: "Raspberry Pi 5와 Whisper JNI 기반 온디바이스 AI 스피커"
 date: 2025-11-15 14:20:00 +0900
 categories:
   - AI & Mobile Engineering

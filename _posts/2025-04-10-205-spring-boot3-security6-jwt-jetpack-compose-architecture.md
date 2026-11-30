@@ -1,5 +1,5 @@
 ---
-title: "Spring Boot 3.3 & Spring Security 6 Stateless JWT 아키텍처와 Jetpack Compose(MVVM) 통합 설계"
+title: "Spring Security 6 JWT 백엔드와 Jetpack Compose 연동"
 date: 2025-04-10 13:50:00 +0900
 categories:
   - Backend & Enterprise

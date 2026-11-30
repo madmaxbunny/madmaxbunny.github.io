@@ -72,7 +72,7 @@
 
 ```markdown
 ---
-title: "기술적 도전 과제와 아키텍처 해법이 명확히 드러나는 제목"
+title: "핵심 기술과 주제가 한눈에 들어오는 간결한 제목 (25~45자 이내)"
 date: YYYY-MM-DD HH:MM:SS +0900
 categories:
   - <대분류 4종 중 택 1>

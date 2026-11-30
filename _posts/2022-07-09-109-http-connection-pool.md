@@ -1,5 +1,5 @@
 ---
-title: "Java HTTP 클라이언트 아키텍처 비교: HttpURLConnection vs Apache HttpClient 커넥션 풀 및 NTLM 재사용 트러블슈팅"
+title: "Java HttpClient 커넥션 풀 설계와 NTLM 재사용 트러블슈팅"
 date: 2022-07-09 01:18:34 +0900
 categories:
   - Backend & Enterprise

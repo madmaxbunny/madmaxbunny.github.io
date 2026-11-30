@@ -1,5 +1,5 @@
 ---
-title: "온프레미스 환경의 GitLab CE Docker 컨테이너 구축 및 외부 Nginx·SMTP·SSL 트러블슈팅"
+title: "온프레미스 GitLab CE Docker 구축 및 프록시·SMTP 설정"
 date: 2023-10-20 01:01:53 +0900
 categories:
   - Infrastructure & DevOps

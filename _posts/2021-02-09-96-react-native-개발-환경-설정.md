@@ -1,5 +1,5 @@
 ---
-title: "멀티 OS(macOS·Windows·Ubuntu) 기반 React Native 크로스플랫폼 빌드 환경 구축 및 트러블슈팅"
+title: "멀티 OS 환경의 React Native 빌드 구축 및 트러블슈팅"
 date: 2021-02-09 23:51:53 +0900
 categories:
   - AI & Mobile Engineering

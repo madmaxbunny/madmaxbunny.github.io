@@ -1,5 +1,5 @@
 ---
-title: "React Native Android OTA 업데이트 아키텍처: CodePush 멀티 디플로이먼트 통합 및 빌드 충돌 해결"
+title: "React Native Android CodePush OTA 업데이트 구축"
 date: 2021-04-16 00:49:48 +0900
 categories:
   - AI & Mobile Engineering

@@ -1,5 +1,5 @@
 ---
-title: "Spring WebFlux와 InfluxDB 2.x 기반 한국투자증권(KIS) 선물 시세 실시간 수집 파이프라인(AutoStock) 설계"
+title: "Spring WebFlux와 InfluxDB 기반 선물 시세 수집 파이프라인"
 date: 2025-08-22 16:40:00 +0900
 categories:
   - Database & Data Engineering

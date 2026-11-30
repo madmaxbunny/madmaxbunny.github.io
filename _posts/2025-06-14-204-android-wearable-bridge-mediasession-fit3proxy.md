@@ -1,5 +1,5 @@
 ---
-title: "Galaxy Fit3 웨어러블 브릿지(Fit3Proxy) 아키텍처: MediaSession과 VolumeProvider를 활용한 2D 매트릭스 원격 제어"
+title: "Galaxy Fit3 웨어러블 브릿지(Fit3Proxy) 원격 제어 아키텍처"
 date: 2025-06-14 15:10:00 +0900
 categories:
   - AI & Mobile Engineering

@@ -1,5 +1,5 @@
 ---
-title: "Java 함수형 프로그래밍과 람다식(Lambda Expression): 함수형 인터페이스와 invokedynamic 내부 동작"
+title: "Java 람다식과 함수형 인터페이스 내부 동작 원리"
 date: 2015-11-20 12:10:17 +0900
 categories:
   - Backend & Enterprise

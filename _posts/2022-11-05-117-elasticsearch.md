@@ -1,5 +1,5 @@
 ---
-title: "Elasticsearch 실무 쿼리 DSL 및 집계(Aggregation) 아키텍처: Filter Context와 다중 필드 분석"
+title: "Elasticsearch Query DSL과 Aggregation 실무 최적화"
 date: 2022-11-05 23:04:36 +0900
 categories:
   - Database & Data Engineering
