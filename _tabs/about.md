@@ -7,7 +7,7 @@ mermaid: true
 ---
 
 > **[Engineer Profile]**
-> 대규모 엔터프라이즈 백엔드 시스템, 클라우드 및 온프레미스 인프라 자동화, 데이터베이스 성능 튜닝, 그리고 온디바이스 AI 및 모바일 브릿지 아키텍처를 설계하고 구현하는 소프트웨어 엔지니어 **DEV LION (`madmaxbunny`)**입니다.
+> 대규모 엔터프라이즈 백엔드 시스템, 클라우드 및 온프레미스 인프라 자동화, 데이터베이스 성능 튜닝, 그리고 온디바이스 AI 및 모바일 브릿지 아키텍처를 설계하고 구현하는 소프트웨어 엔지니어 **Madmaxbunny**입니다.
 
 ---
 
@@ -25,7 +25,7 @@ mermaid: true
 
 ```mermaid
 graph LR
-    A["DEV LION Architecture"] --> B["Backend & Distributed Systems"]
+    A["Madmaxbunny Architecture"] --> B["Backend & Distributed Systems"]
     A --> C["Infrastructure & DevOps"]
     A --> D["Database & Observability"]
     A --> E["AI, Edge & Mobile Systems"]

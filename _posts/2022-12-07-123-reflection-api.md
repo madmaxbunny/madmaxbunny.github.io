@@ -73,7 +73,7 @@ public class Home {
     }
 
     private String secretCode(String prefix) {
-        return prefix + "-DEVLION";
+        return prefix + "-MADMAXBUNNY";
     }
 }
 ```

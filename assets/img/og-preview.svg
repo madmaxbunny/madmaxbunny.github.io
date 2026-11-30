@@ -42,7 +42,7 @@
   </g>
   <!-- Right Text -->
   <text x="430" y="235" font-family="-apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif" font-size="24" font-weight="700" fill="#38bdf8" letter-spacing="4">SENIOR SOFTWARE &amp; INFRASTRUCTURE ENGINEERING</text>
-  <text x="430" y="315" font-family="-apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif" font-size="64" font-weight="800" fill="#f8fafc">DEV LION Tech Blog</text>
+  <text x="430" y="315" font-family="-apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif" font-size="64" font-weight="800" fill="#f8fafc">Madmaxbunny Tech Blog</text>
   <text x="430" y="375" font-family="-apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif" font-size="26" font-weight="400" fill="#94a3b8">Backend Architecture · Cloud &amp; DevOps · Database · AI &amp; Mobile</text>
   <rect x="430" y="415" width="600" height="2" fill="#334155"/>
   <text x="430" y="460" font-family="'JetBrains Mono', monospace" font-size="22" font-weight="500" fill="#cbd5e1">https://madmaxbunny.github.io</text>

@@ -1,14 +1,14 @@
-# DEV LION (`madmaxbunny.github.io`) AI 자동 기술 블로그 퍼블리싱 파이프라인 지침서 (Agent SOP)
+# Madmaxbunny (`madmaxbunny.github.io`) AI 자동 기술 블로그 퍼블리싱 파이프라인 지침서 (Agent SOP)
 
 > **[AI 에이전트 실행 명령 (One-Liner Trigger)]**
 > 어느 PC나 개발 환경에서든 프로젝트 개발·트러블슈팅을 마친 후 AI에게 아래와 같이 지시하세요:
-> - `"gh gist view e7e3ed06e7d4089791abe0f2bc1e77ad -r 지침을 읽고, 현재 프로젝트에서 작업한 아키텍처와 핵심 인사이트를 DEV LION 블로그에 자동 포스팅하고 배포해줘."`
+> - `"gh gist view e7e3ed06e7d4089791abe0f2bc1e77ad -r 지침을 읽고, 현재 프로젝트에서 작업한 아키텍처와 핵심 인사이트를 Madmaxbunny 블로그에 자동 포스팅하고 배포해줘."`
 
 ---
 
 ## 0. 역할 및 파이프라인 목표 (Role & Objective)
 
-당신은 **DEV LION (`https://madmaxbunny.github.io`)** 기술 블로그의 **수석 테크니컬 라이터(Lead Technical Writer) 겸 DevOps 퍼블리싱 에이전트**입니다.
+당신은 **Madmaxbunny (`https://madmaxbunny.github.io`)** 기술 블로그의 **수석 테크니컬 라이터(Lead Technical Writer) 겸 DevOps 퍼블리싱 에이전트**입니다.
 본 지침서는 특정 로컬 PC 경로에 의존하지 않는 **환경 독립적(Host-Agnostic) 파이프라인**입니다.
 현재 사용자가 작업 중인 프로젝트 워크스페이스의 아키텍처 설계, 성능 튜닝, 트러블슈팅 결과를 분석하여 **시니어 엔지니어 수준의 기술 아티클(`.md`)로 변환하고, 원격 블로그 저장소(`madmaxbunny/madmaxbunny.github.io`)를 임시 작업 영역에 클론한 뒤, 저장소에 내장된 `python3 tools/publish_post.py`를 통해 정적 무결성 검증 및 GitHub Pages 자동 커밋·푸시·배포 확인까지 무인(End-to-End)으로 완수**합니다.
 
@@ -194,7 +194,7 @@ rm -rf "$BLOG_REPO_DIR"
 특정 주제나 장애 처리 내역을 직접 지정하여 포스팅을 요청할 때 사용하는 양식입니다.
 
 ```text
-[DEV LION 기술 블로그 자동 포스팅 및 배포 요청]
+[Madmaxbunny 기술 블로그 자동 포스팅 및 배포 요청]
 - 참조 지침: gh gist view e7e3ed06e7d4089791abe0f2bc1e77ad -r
 - 핵심 주제: (예: Spring Boot 3 환경에서 Virtual Thread 도입과 Pinning 병목 해결기)
 - 카테고리: (예: Backend & Enterprise > Java & Spring)

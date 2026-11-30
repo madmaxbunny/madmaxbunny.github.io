@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DEV LION (madmaxbunny.github.io) Automated Blog Post Validator & Publisher
+Madmaxbunny (madmaxbunny.github.io) Automated Blog Post Validator & Publisher
 Usage:
   1. Validate all posts:
      python3 tools/publish_post.py --verify
@@ -131,7 +131,7 @@ def verify_all_posts() -> bool:
             print(f"  - {err}", file=sys.stderr)
         return False
 
-    print(f"[OK] All {len(posts)} posts passed DEV LION senior engineering validation.")
+    print(f"[OK] All {len(posts)} posts passed Madmaxbunny senior engineering validation.")
     return True
 
 
@@ -152,7 +152,7 @@ def publish_changes(message: str) -> int:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DEV LION Blog Validator & Auto-Publisher")
+    parser = argparse.ArgumentParser(description="Madmaxbunny Blog Validator & Auto-Publisher")
     parser.add_argument("--verify", action="store_true", help="Validate all posts against style & taxonomy rules")
     parser.add_argument("--next-id", action="store_true", help="Print the next available post sequence number")
     parser.add_argument("--publish", type=str, metavar="MSG", help="Verify, commit, and push changes to GitHub Pages")
