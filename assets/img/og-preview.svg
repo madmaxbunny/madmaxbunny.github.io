@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <!-- Subtle Grid Lines -->
+  <g stroke="#1e293b" stroke-width="1" opacity="0.6">
+    <line x1="0" y1="105" x2="1200" y2="105"/>
+    <line x1="0" y1="210" x2="1200" y2="210"/>
+    <line x1="0" y1="315" x2="1200" y2="315"/>
+    <line x1="0" y1="420" x2="1200" y2="420"/>
+    <line x1="0" y1="525" x2="1200" y2="525"/>
+    <line x1="200" y1="0" x2="200" y2="630"/>
+    <line x1="400" y1="0" x2="400" y2="630"/>
+    <line x1="600" y1="0" x2="600" y2="630"/>
+    <line x1="800" y1="0" x2="800" y2="630"/>
+    <line x1="1000" y1="0" x2="1000" y2="630"/>
+  </g>
+  <!-- Top Accent Bar -->
+  <rect x="0" y="0" width="1200" height="8" fill="url(#accent)"/>
+  <!-- Card Frame -->
+  <rect x="80" y="80" width="1040" height="470" rx="24" fill="#0f172a" fill-opacity="0.85" stroke="#334155" stroke-width="2"/>
+  <!-- Left Emblem -->
+  <g transform="translate(150, 195)">
+    <circle cx="120" cy="120" r="105" fill="#1e293b" stroke="url(#accent)" stroke-width="5"/>
+    <path d="M 85 90 L 55 120 L 85 150" fill="none" stroke="url(#accent)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 155 90 L 185 120 L 155 150" fill="none" stroke="url(#accent)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 132 78 L 108 162" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <!-- Right Text -->
+  <text x="430" y="235" font-family="-apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif" font-size="24" font-weight="700" fill="#38bdf8" letter-spacing="4">SENIOR SOFTWARE &amp; INFRASTRUCTURE ENGINEERING</text>
+  <text x="430" y="315" font-family="-apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif" font-size="64" font-weight="800" fill="#f8fafc">DEV LION Tech Blog</text>
+  <text x="430" y="375" font-family="-apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif" font-size="26" font-weight="400" fill="#94a3b8">Backend Architecture · Cloud &amp; DevOps · Database · AI &amp; Mobile</text>
+  <rect x="430" y="415" width="600" height="2" fill="#334155"/>
+  <text x="430" y="460" font-family="'JetBrains Mono', monospace" font-size="22" font-weight="500" fill="#cbd5e1">https://madmaxbunny.github.io</text>
+</svg>

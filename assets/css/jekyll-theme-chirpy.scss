@@ -1,0 +1,138 @@
+---
+---
+
+@use 'abstracts/variables' with (
+  $theme: '{{ site.theme_mode }}'
+);
+
+/* prettier-ignore */
+@use 'main
+{%- if jekyll.environment == 'production' -%}
+  .bundle
+{%- endif -%}
+';
+
+/* append your custom style below */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+:root {
+  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+body,
+h1, h2, h3, h4, h5, h6,
+.site-title,
+.site-subtitle,
+#sidebar,
+.post-content,
+.content,
+#search-input {
+  font-family: var(--font-sans) !important;
+  letter-spacing: -0.012em;
+  word-break: keep-all;
+}
+
+code,
+pre,
+kbd,
+samp,
+.highlight,
+.highlight code,
+.highlight pre,
+div.highlighter-rouge,
+figure.highlight {
+  font-family: var(--font-mono) !important;
+  font-feature-settings: "liga" 0;
+}
+
+/* Post content readability enhancements for Korean technical engineering articles */
+.content {
+  line-height: 1.82;
+  font-size: 1.03rem;
+
+  p {
+    margin-bottom: 1.25rem;
+  }
+
+  h2 {
+    margin-top: 2.6rem;
+    margin-bottom: 1.15rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--main-border-color);
+    font-weight: 700;
+  }
+
+  h3 {
+    margin-top: 2rem;
+    margin-bottom: 0.85rem;
+    font-weight: 600;
+  }
+
+  h4 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.65rem;
+    font-weight: 600;
+  }
+
+  /* Clean Executive Summary / TL;DR Blockquote Styling */
+  blockquote {
+    border-left: 4px solid #3b82f6 !important;
+    background-color: rgba(59, 130, 246, 0.06);
+    padding: 1rem 1.25rem !important;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 1.75rem;
+    color: var(--text-color) !important;
+    font-style: normal;
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  /* Technical Tables */
+  table {
+    width: 100%;
+    margin-bottom: 1.5rem;
+    border-collapse: collapse;
+
+    th {
+      font-weight: 700;
+      background-color: rgba(148, 163, 184, 0.12);
+    }
+
+    th, td {
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--main-border-color);
+    }
+  }
+}
+
+/* Sidebar profile polish */
+#sidebar {
+  .site-title {
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+  }
+
+  .site-subtitle {
+    font-style: normal !important;
+    font-weight: 500;
+    line-height: 1.45;
+    opacity: 0.88;
+  }
+
+  #avatar {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+  }
+}
+
+/* Post preview cards on home page */
+#post-list .card-wrapper .card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}

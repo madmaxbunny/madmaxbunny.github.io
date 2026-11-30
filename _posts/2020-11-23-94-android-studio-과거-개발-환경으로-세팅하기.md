@@ -1,163 +1,115 @@
 ---
-title: Android Studio 과거 개발 환경으로 세팅하기
+title: "Android 레거시 프로젝트 유지보수를 위한 Gradle Plugin·BuildTools 다운그레이드 및 AndroidX 역마이그레이션"
 date: 2020-11-23 02:00:45 +0900
 categories:
-- 프로그래밍
-- Android
-tags: []
+  - AI & Mobile Engineering
+  - Mobile & Android
+tags:
+  - android
+  - android-studio
+  - gradle
+  - legacy-migration
+  - troubleshooting
+description: "최신 Android Studio 환경에서 낮은 minSdkVersion(<16)과 android.support 라이브러리를 요구하는 레거시 엔터프라이즈 앱을 빌드하기 위한 Gradle/AGP 및 리소스 호환성 구성 가이드입니다."
 ---
+
 > **[핵심 요약]**
-> 최신 안드로이드 스튜디오 환경에서 과거 프로젝트 호환성을 유지하기 위한 SDK 및 Gradle 세팅입니다.
+> 산업용 단말(PDA, 구형 POS, 공장 내장 태블릿)이나 레거시 엔터프라이즈 모듈을 유지보수할 때, 최신 Android Studio(4.x 이상)가 강제하는 최소 SDK 제약(`minSdkVersion >= 16`)과 `AndroidX` 기본 템플릿을 구형 **`android.support` 및 하위 Gradle/AGP 환경으로 역마이그레이션(Downgrade)**하는 절차와 빌드 오류 해결법을 정리합니다.
 
 ---
 
-## 1. 개요 및 배경
+## 1. 문제 배경: 최신 IDE와 레거시 타겟 단말 간의 버전 간극
 
-Android Studio 과거 개발 환경으로 세팅하기은 컴퓨터 프로그래밍 및 시스템 운용 시 자주 접하게 되는 핵심 기술 요소입니다. 
+Google의 정책에 따라 최신 Android Studio의 신규 프로젝트 마법사는 `minSdkVersion 16` 미만의 선택을 제한하며, 기본적으로 **Android Gradle Plugin(AGP) 최신 버전**, **AndroidX 네임스페이스**, **Material Components 테마**를 강제 적용합니다.
 
----
+![Android Studio 신규 프로젝트 SDK 제한](/assets/img/posts/img_94_01.png)
 
-## 2. 핵심 설명 및 코드
-
-> Android Studio 과거 개발 환경으로 세팅하기의 기본 개념과 실무 적용 명령어를 
+그러나 실제 엔터프라이즈 현장에서는 구형 OS가 탑재된 특수 목적 단말이나 `com.android.support:appcompat-v7` 기반의 사내 보안 라이브러리(`.aar`/`.jar`)와 연동해야 하는 요구사항이 존재합니다. 이 경우 프로젝트 생성 후 **Gradle 래퍼, AGP, BuildTools, 의존성 DSL, XML 리소스**의 5개 계층을 동기화하여 다운그레이드해야 합니다.
 
 ---
 
-Android Studio 과거 개발 환경으로 세팅하기은 컴퓨터 프로그래밍 및 시스템 운용 시 자주 접하게 되는 핵심 기술 요소입니다. 
+## 2. Android Gradle Plugin (AGP) 및 Gradle Wrapper 버전 동기화
+
+### 2.1 Project Structure 수동 버전 지정
+
+`File > Project Structure > Project` 메뉴에서 Android Gradle Plugin Version과 Gradle Version을 레거시 타겟(예: AGP `2.3.3` / Gradle `3.3` 또는 타겟 지원 버전)으로 변경합니다. 드롭다운 목록에 표시되지 않는 과거 버전이더라도 **입력란에 직접 버전을 타이핑하여 적용**할 수 있습니다.
+
+![Project Structure Gradle 버전 수동 지정](/assets/img/posts/img_94_02.png)
+
+이 설정은 다음 두 파일에 각각 반영됩니다.
+1. 프로젝트 루트 `build.gradle`: `classpath 'com.android.tools.build:gradle:2.3.3'`
+2. `gradle/wrapper/gradle-wrapper.properties`: `distributionUrl=https\://services.gradle.org/distributions/gradle-3.3-all.zip`
+
+![루트 build.gradle 및 gradle-wrapper.properties](/assets/img/posts/img_94_03.png)
+
+### 2.2 `compileSdkVersion`, `buildToolsVersion`, `minSdkVersion` 조정
+
+모듈 수준 `app/build.gradle`에서 타겟 SDK와 빌드 툴 버전을 낮춥니다.
+
+![app/build.gradle 버전 매핑](/assets/img/posts/img_94_05.png)
+
+만약 지정한 과거 `buildToolsVersion`(예: `25.0.0`)이 로컬에 없을 경우, `Tools > SDK Manager > SDK Tools` 탭 하단의 **`Show Package Details`**를 체크하여 해당 버전을 명시적으로 다운로드합니다.
+
+![SDK Manager에서 구버전 Build-Tools 설치](/assets/img/posts/img_94_06.png)
 
 ---
 
-> Android Studio 과거 개발 환경으로 세팅하기 작업 시 검증했던 핵심 내용과 설정 가이드를 정리해둔 노트입니다.
+## 3. Gradle DSL 및 AndroidX $\rightarrow$ Support Library 역마이그레이션 트러블슈팅
 
----
+AGP와 Gradle 버전을 낮추면 최신 템플릿 문법과 충돌하여 3가지 주요 빌드 오류가 순차적으로 발생합니다.
 
-Android Studio 과거 개발 환경으로 세팅하기과 관련해 개발 및 인프라 운용 과정에서 알게 된 점들을 공유합니다.
+### 3.1 트러블슈팅 1: `Could not find method implementation()` DSL 오류
 
----
-
-Android Studio 4.1.1 기준 Minimum SDK를 16미만으로 선택할 수 없었다.
-
-구글에서 하위 SDK 버전 사용을 줄이는 정책일 것 같다.
-
-안드로이드 개발 환경을 과거 개발 환경으로 세팅하는 과정의 시행착오를 공유하고자 한다.
-
-![](/assets/img/posts/img_94_01.png)Android Studio - Create New Project
-
-일단 프로젝트를 만들고, File > Project Structure 에서 Gradle Plugin과 Gradle Version을 수정할 수 있다. 
-
-콤보박스를 누르면 보이는 선택의 폭이 적을 수 있지만, _**무시하고 직접 원하는 버전으로 타이핑**_ 해도 된다. 
-
-![](/assets/img/posts/img_94_02.png)Android Studio - Project Structure
-
-위 화면에서 OK를 누르면, 자동으로 프로젝트 환경 세팅이 바뀐다.
-
-(File > Sync Project with Gradle Files 를 눌러서 직접 적용해도 된다.)
-
-위 기입한 정보는 프로젝트에서 아래 build.gradle과 gradle-wrapper.properties에 기록된다.
-
-![](/assets/img/posts/img_94_03.png)build.gradle ![](/assets/img/posts/img_94_04.png)gradle-wrapper.properties
-
-원하는 compileSdkVersion, minSdkVersion, targetSdkVersion, buildToolsVersion으로 바꾸어준다.
-
-![](/assets/img/posts/img_94_05.png)
-
-buildToolsVersion의 경우 자동으로 다운받지만 다운이 안되는 경우, Tools > SDK Manager > Android SDK > (상단) SDK Tools 탭 > 오른쪽 하단 > Show Package Details 에 체크 표시 > 원하는 buildToolsVersion을 선택가능하다.
-
-![](/assets/img/posts/img_94_06.png)
-
-대부분 자동으로 바뀌었지만, 수기로 바꿔줘야 하는 부분도 있다.
-
-1) activity_main.xml는 기본으로 세팅되는 태그가 <androidx.~ 로 시작한다. 예전 방식의 레이아웃으로 바꿔준다. 
-
-![](/assets/img/posts/img_94_07.png)(수정전) activity_main.xml ![](/assets/img/posts/img_94_08.png)(수정후) activity_main.xml
-
-2) build.gradle 에서 최신 문법을 사용하고 있어 오류가 발생한다.
-    
-    
-```html
-Build file 'C:\Users\yorsi\AndroidStudioProjects\CatchCall\app\build.gradle' line: 33
-
+```text
 A problem occurred evaluating project ':app'.
 > Could not find method implementation() for arguments [androidx.appcompat:appcompat:1.1.0] on object of type org.gradle.api.internal.artifacts.dsl.dependencies.DefaultDependencyHandler.
-
 ```
-    
 
-아래와 같이 바꿔준다.
-    
-    
-```css
-compile 'com.android.support:support-v4:25.+'
-compile 'com.android.support:appcompat-v7:25.+'
-compile 'com.android.support:design:25.+'
-```
-    
+- **원인**: `implementation` / `api` 의존성 구성 키워드는 Gradle 3.4(AGP 3.0)부터 도입되었습니다. 그 이전 버전의 Gradle에서는 `compile` 키워드를 사용해야 하며, `androidx.*` 대신 `com.android.support:*` 아티팩트를 참조해야 합니다.
+- **해결 (`app/build.gradle`)**:
+  ```groovy
+  dependencies {
+      compile fileTree(dir: 'libs', include: ['*.jar'])
+      compile 'com.android.support:support-v4:25.+'
+      compile 'com.android.support:appcompat-v7:25.+'
+      compile 'com.android.support:design:25.+'
+  }
+  ```
 
-![](/assets/img/posts/img_94_09.png)
+### 3.2 트러블슈팅 2: 레이아웃 XML 및 Activity의 `androidx` 패키지 교체
 
-3) 내 경우에는 @style/Theme.CatchCall를 참조하고 있어서 오류가 발생했다.
-    
-    
-```html
+1. **`activity_main.xml`**: `<androidx.constraintlayout.widget.ConstraintLayout>` 등 AndroidX 전용 위젯 태그를 표준 `<RelativeLayout>` 또는 `<LinearLayout>`으로 교체합니다.
+2. **`MainActivity.java`**: `import androidx.appcompat.app.AppCompatActivity;`를 제거하고 `android.support.v7.app.AppCompatActivity`(또는 `android.app.Activity`)로 변경합니다.
+
+![MainActivity 패키지 변경](/assets/img/posts/img_94_13.png)
+
+### 3.3 트러블슈팅 3: `Failed to execute aapt` 리소스 링크 오류 (`themes.xml` vs `styles.xml`)
+
+```text
 Execution failed for task ':app:processDebugResources'.
 > com.android.ide.common.process.ProcessException: Failed to execute aapt
 ```
-    
 
-아래 불필요한 파일을 삭제해주고,
+- **원인**: 최신 템플릿이 생성한 `res/values/themes.xml` 및 `res/values-night/themes.xml`은 MaterialComponents의 `Theme.MaterialComponents.DayNight.DarkActionBar`와 `?attr/colorPrimaryVariant` 등 하위 버전 `aapt`(Android Asset Packaging Tool)가 해석할 수 없는 속성을 참조합니다.
+- **해결**: `themes.xml`(및 `values-night`)을 제거하고, `AppCompat` 호환 표준 `res/values/colors.xml`과 `res/values/styles.xml`을 구성한 뒤 `AndroidManifest.xml`의 `android:theme="@style/AppTheme"`으로 연결합니다.
 
-![](/assets/img/posts/img_94_10.png)themes.xml
-
-AndroidManifest.xml 파일도 수정해준다.
-
-![](/assets/img/posts/img_94_11.png)(수정전) AndroidManifest.xml
-
-![](/assets/img/posts/img_94_12.png)(수정후) AndroidManifest.xml
-
-androidx 관련 라이브러리를 삭제하고, android.support 라이브러리를 추가한다.
-
-![](/assets/img/posts/img_94_13.png)(수정전) MainActivity.java ![](/assets/img/posts/img_94_14.png)(수정후) MainActivity.java
-
-MainActivity.java가 Activity가 아닌 AppCompatActivity를 상속해야 한다면, AndroidManifest.xml에 @style/AppTheme가 필요하므로 아래 2가지 파일이 필요할 수 있다.
-
-color.xml
-    
-    
-```html
+```xml
+<!-- res/values/colors.xml -->
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<color name="colorPrimary">#008577</color>
-<color name="colorPrimaryDark">#00574B</color>
-<color name="colorAccent">#D81B60</color>
+    <color name="colorPrimary">#008577</color>
+    <color name="colorPrimaryDark">#00574B</color>
+    <color name="colorAccent">#D81B60</color>
 </resources>
 ```
-    
 
-style.xml
-    
-    
-```html
+```xml
+<!-- res/values/styles.xml -->
 <resources>
-
-<!-- Base application theme. -->
-<style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
-<!-- Customize your theme here. -->
-<item name="colorPrimary">@color/colorPrimary</item>
-<item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-<item name="colorAccent">@color/colorAccent</item>
-</style>
-
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+    </style>
 </resources>
 ```
-
----
-
----
-
-이상으로 Android Studio 과거 개발 환경으로 세팅하기의 기초 개념과 실행 방법에 대한 공유를 마칩니다.
-
----
-
-## 3. 정리하며
-
-이상으로 Android Studio 과거 개발 환경으로 세팅하기의 기초 개념과 실행 방법에 대한 공유를 마칩니다.
