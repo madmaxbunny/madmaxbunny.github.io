@@ -29,6 +29,15 @@ LLM(대규모 언어 모델)이 로컬 파일 시스템, 사내 데이터베이�
 2. **Resources (`resources/list`, `resources/read`)**: `system://info`, `config://settings`와 같이 커스텀 URI 스킴으로 식별되는 읽기 전용 컨텍스트 데이터.
 3. **Prompts (`prompts/list`, `prompts/get`)**: 코드 리뷰, 아키텍처 요약 등 정형화된 워크플로우를 재사용하기 위한 파라미터화된 프롬프트 템플릿.
 
+### 전송 계층 및 구현 아키텍처 대안 비교 (Trade-offs)
+
+| 비교 항목 | 대안 A: Spring Boot WebFlux (HTTP/SSE MCP) | 대안 B: Pure Java 17 + Jackson (`STDIO` MCP - 채택) |
+| :--- | :--- | :--- |
+| **전송 프로토콜** | HTTP POST + Server-Sent Events (SSE) | 프로세스 표준 입출력 파이프 (`System.in` / `System.out` NDJSON) |
+| **기동 속도 및 메모리** | JVM + Netty/Tomcat 부트스트랩 (수 초, 150MB+ RAM) | 경량 단일 프로세스 즉시 기동 (< 0.3초, ~35MB RAM) |
+| **클라이언트 연동성** | 원격 서버 배포에 유리하나 로컬 데스크톱 호스트 설정이 복잡함 | Claude Desktop 및 로컬 IDE 에이전트가 자식 프로세스로 즉시 스폰 가능 |
+| **트레이드오프 및 채택 사유** | 다중 테넌트 원격 게이트웨이에는 적합하나 로컬 에이전트 도구로는 과도함 | 외부 프레임워크 의존성을 제거하고 `stdout` 스트림을 정밀 통제하기 위해 채택 |
+
 ```mermaid
 sequenceDiagram
     participant Host as MCP Host (Claude Desktop)

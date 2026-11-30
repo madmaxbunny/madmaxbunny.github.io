@@ -85,9 +85,18 @@ def verify_all_posts() -> bool:
 
         fm, body = parts[1], parts[2].strip()
 
-        for key in ("title:", "date:", "categories:", "tags:"):
+        for key in ("title:", "date:", "categories:", "tags:", "description:"):
             if key not in fm:
                 errors.append(f"{bn}: Missing required front matter field '{key}'")
+
+        # Check informal Korean endings (~해요, ~예요, ~네요, ~어요)
+        informal_matches = re.findall(r"[가-힣]+(?:해요|예요|네요|어요|할게요|볼게요)\.", body)
+        if informal_matches:
+            errors.append(f"{bn}: Informal sentence ending detected: {informal_matches[:3]}")
+
+        # Check potential leaked private keys or raw secrets
+        if "BEGIN RSA PRIVATE KEY" in content or "BEGIN OPENSSH PRIVATE KEY" in content:
+            errors.append(f"{bn}: Private key header detected!")
 
         cats = [c.strip().strip("'\"") for c in re.findall(r"^\s*-\s*(.+)$", fm.split("tags:")[0], re.MULTILINE)]
         if len(cats) < 2:

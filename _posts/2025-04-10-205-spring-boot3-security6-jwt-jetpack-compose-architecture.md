@@ -26,6 +26,14 @@ mermaid: true
 
 웹 SPA(Glassmorphism UI)와 Android 네이티브 앱(`TodoList_Android`) 두 가지 클라이언트를 동시에 수용하기 위해 서버 세션을 전혀 사용하지 않는 **`SessionCreationPolicy.STATELESS` 기반 JWT 인증 아키텍처**를 채택했습니다.
 
+### 멀티 클라이언트 인증 아키텍처 대안 비교 (Trade-offs)
+
+| 비교 항목 | 대안 A: Stateful Server Session (`JSESSIONID` + Redis) | 대안 B: Stateless JWT (`OncePerRequestFilter` - 채택) |
+| :--- | :--- | :--- |
+| **상태 저장소 의존성** | 매 요청마다 세션 스토어(메모리/Redis) I/O 조회 필수 | 서버 측 세션 저장소 불필요 (서명 검증만으로 인가 처리) |
+| **모바일/웹 통합성** | 모바일 앱에서 쿠키 도메인·세션 만료 동기화 관리가 번거로움 | Web SPA와 Android(`OkHttp AuthInterceptor`) 모두 `Authorization: Bearer` 헤더로 단일화 |
+| **수평 확장성 (Scale-out)** | Sticky Session 또는 별도 클러스터링 구성 필요 | 컨테이너 무상태 수평 확장 즉시 가능 |
+
 ```mermaid
 sequenceDiagram
     participant Android as Android App (Jetpack Compose / ViewModel)
