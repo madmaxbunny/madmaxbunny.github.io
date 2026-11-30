@@ -26,13 +26,13 @@ GitLab Omnibus Docker 이미지는 단일 컨테이너 내부에 GitLab Rails(Pu
 
 ```mermaid
 graph LR
-    Dev["Developer / Jenkins"] -->|HTTPS 443 / SSH 8022| ExtNginx["External Nginx Proxy"]
-    ExtNginx -->|HTTP 80 (Trusted Proxy)| GitLabNginx["GitLab Bundled Nginx"]
+    Dev["Developer / Jenkins"] -->|"HTTPS 443 / SSH 8022"| ExtNginx["External Nginx Proxy"]
+    ExtNginx -->|"HTTP 80 (Trusted Proxy)"| GitLabNginx["GitLab Bundled Nginx"]
     subgraph GitLabContainer["GitLab CE Omnibus Container"]
         GitLabNginx --> Puma["GitLab Rails (Puma)"]
         Puma --> PG["PostgreSQL / Redis / Gitaly"]
     end
-    Puma -->|SMTP 25| CorpSMTP["Corporate SMTP Relay"]
+    Puma -->|"SMTP 25"| CorpSMTP["Corporate SMTP Relay"]
 ```
 
 ### 1.1 호스트 포트 충돌 확인 및 볼륨 디렉터리 준비

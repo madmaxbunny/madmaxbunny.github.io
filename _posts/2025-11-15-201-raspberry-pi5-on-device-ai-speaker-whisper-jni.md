@@ -33,8 +33,8 @@ flowchart TD
     Recorder --> Preproc["3. AudioPreprocessor & Resampler (16kHz Mono PCM)"]
     Preproc --> Whisper["4. WhisperJniSttService (whisper.cpp JNI Local STT)"]
     Whisper --> Router["5. ChatGptService (LLM Prompt Intent Routing)"]
-    Router -->|SmartHome Action| Hue["PhilipsHueService (REST Bridge On/Off)"]
-    Router -->|Dialogue Response| TTS["6. GoogleTTSService & AsyncWavPlayer"]
+    Router -->|"SmartHome Action"| Hue["PhilipsHueService (REST Bridge On/Off)"]
+    Router -->|"Dialogue Response"| TTS["6. GoogleTTSService & AsyncWavPlayer"]
     TTS --> Speaker["USB Speaker (ALSA Card 3)"]
 ```
 

@@ -117,6 +117,13 @@ def verify_all_posts() -> bool:
         if EMOJI_PATTERN.search(content):
             errors.append(f"{bn}: Emoji character detected (violates no-emoji style rule)")
 
+        # Check Mermaid edge labels containing parentheses or slashes without quotes
+        for m_block in re.findall(r"```mermaid\n(.*?)```", body, re.DOTALL):
+            for edge_label in re.findall(r"\|([^|\n]+)\|", m_block):
+                lbl = edge_label.strip()
+                if not (lbl.startswith('"') and lbl.endswith('"')) and any(ch in lbl for ch in "()/"):
+                    errors.append(f"{bn}: Unquoted Mermaid edge label '|{lbl}|' contains '(', ')', or '/' (use '|\"{lbl}\"|')")
+
         for img in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", body):
             if not img.startswith("http") and not img.startswith("/"):
                 errors.append(f"{bn}: Relative image path '{img}' (use '/assets/img/...' instead)")

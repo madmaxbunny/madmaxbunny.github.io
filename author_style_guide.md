@@ -97,7 +97,7 @@ mermaid: true
 
 ```mermaid
 graph LR
-    A["Component A"] -->|Protocol / Payload| B["Component B"]
+    A["Component A"] -->|"Protocol / Payload"| B["Component B"]
     B --> C["Target Storage / Runtime"]
 ```
 

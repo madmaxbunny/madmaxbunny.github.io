@@ -32,8 +32,8 @@ graph LR
         Micrometer --> Actuator["/actuator/prometheus"]
     end
 
-    Prometheus["Prometheus Server (TSDB)"] -->|HTTP Pull (15s interval)| Actuator
-    Grafana["Grafana Dashboard"] -->|PromQL Query| Prometheus
+    Prometheus["Prometheus Server (TSDB)"] -->|"HTTP Pull (15s interval)"| Actuator
+    Grafana["Grafana Dashboard"] -->|"PromQL Query"| Prometheus
 ```
 
 ---

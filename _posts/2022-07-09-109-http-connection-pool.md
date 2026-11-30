@@ -89,8 +89,8 @@ Microsoft Exchange나 SharePoint, IIS 서버와 연동할 때 Windows 통합 인
 flowchart TD
     A["NTLM 인증 완료된 HTTP 커넥션"] --> B["Apache HttpClient가 커넥션에 Principal(User Token) 태깅"]
     B --> C{"다음 요청의 HttpClientContext에 동일한 보안 컨텍스트가 유지되는가?"}
-    C -->|No (Context 미전달)| D["다른 사용자의 요청으로 간주하여 기존 커넥션 재사용 거부 -> 신규 TCP 연결 생성"]
-    C -->|Yes (동일 Context + CookieStore 전달)| E["기존 인증된 Keep-Alive 커넥션 즉시 재사용"]
+    C -->|"No (Context 미전달)"| D["다른 사용자의 요청으로 간주하여 기존 커넥션 재사용 거부 -> 신규 TCP 연결 생성"]
+    C -->|"Yes (동일 Context + CookieStore 전달)"| E["기존 인증된 Keep-Alive 커넥션 즉시 재사용"]
 ```
 
 Apache HttpClient는 보안상 NTLM이나 SSL Client Certificate처럼 **특정 사용자 인증 상태가 TCP 커넥션 자체에 귀속(Connection-based Auth)**되는 경우, 해당 커넥션에 `User Token(Principal)`을 마킹합니다. 이후 후속 요청이 들어왔을 때 **동일한 상태 컨텍스트(`HttpClientContext`)가 전달되지 않으면**, 다른 사용자의 요청이 인증된 소켓을 가로채는(Session Hijacking) 것을 막기 위해 풀에 있는 기존 커넥션을 재사용하지 않고 매번 새로운 커넥션을 생성합니다.

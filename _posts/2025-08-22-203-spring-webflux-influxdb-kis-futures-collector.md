@@ -30,10 +30,10 @@ mermaid: true
 ```mermaid
 graph LR
     Scheduler["FuturesPriceCollector (@Scheduled 1s)"] --> KisService["KisApiService (WebFlux WebClient)"]
-    KisService -->|OAuth2 Bearer Token & tr_id| KIS["한국투자증권 Open API (9443/29443)"]
-    KIS -->|Output1 / Output2 / Output3 JSON| KisService
+    KisService -->|"OAuth2 Bearer Token & tr_id"| KIS["한국투자증권 Open API (9443/29443)"]
+    KIS -->|"Output1 / Output2 / Output3 JSON"| KisService
     Scheduler --> InfluxService["InfluxDBService (WriteApiBlocking)"]
-    InfluxService -->|Batch WritePoints (MS Precision)| InfluxDB["InfluxDB 2.x (Bucket: futures_prod)"]
+    InfluxService -->|"Batch WritePoints (MS Precision)"| InfluxDB["InfluxDB 2.x (Bucket: futures_prod)"]
 ```
 
 ---
