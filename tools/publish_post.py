@@ -101,9 +101,28 @@ def verify_all_posts() -> bool:
         if informal_matches:
             errors.append(f"{bn}: Informal sentence ending detected: {informal_matches[:3]}")
 
-        # Check potential leaked private keys or raw secrets
+        # Check potential leaked private keys, internal hostnames, personal/company identifiers, or non-standard IPs
         if "BEGIN RSA PRIVATE KEY" in content or "BEGIN OPENSSH PRIVATE KEY" in content:
             errors.append(f"{bn}: Private key header detected!")
+
+        # Disallow personal/company usernames, internal hostnames, and local home paths
+        forbidden_tokens = re.findall(
+            r"(?i)\b(?:yorsild|khlim|hkatw[a-z0-9]*|msfa|mtsfa|sfa2_mt\d+|lcssfa[a-z0-9]*|hyundai|autoever|img2gw)\b|/Users/[a-zA-Z0-9_.-]+|/home/(?:yorsild|khlim|msfa)\b",
+            content,
+        )
+        if forbidden_tokens:
+            errors.append(
+                f"{bn}: Sensitive internal/personal identifier detected {list(set(forbidden_tokens))[:3]} "
+                "(migrate to generic examples like deploy, app-node-01, example.com)"
+            )
+
+        # Disallow raw private LAN IPs (10.x.x.x, 192.168.x.x, 172.16-31.x.x) or real public IPs;
+        # enforce RFC 5737 documentation IPs (192.0.2.x, 198.51.100.x, 203.0.113.x) or loopback (127.0.0.1 / 0.0.0.0)
+        for ip in re.findall(r"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|13\.60\.\d{1,3}\.\d{1,3}|54\.180\.\d{1,3}\.\d{1,3})\b", body):
+            errors.append(
+                f"{bn}: Raw private/public IP '{ip}' detected "
+                "(migrate to RFC 5737 documentation IP: 192.0.2.x or 203.0.113.x)"
+            )
 
         cats = [c.strip().strip("'\"") for c in re.findall(r"^\s*-\s*(.+)$", fm.split("tags:")[0], re.MULTILINE)]
         if len(cats) < 2:

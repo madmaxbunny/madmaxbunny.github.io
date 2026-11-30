@@ -131,7 +131,7 @@ scrape_configs:
     metrics_path: '/actuator/prometheus'
     scrape_interval: 10s
     static_configs:
-      - targets: ['10.0.1.15:9091', '10.0.1.16:9091']
+      - targets: ['192.0.2.15:9091', '192.0.2.16:9091']
         labels:
           env: 'production'
 ```

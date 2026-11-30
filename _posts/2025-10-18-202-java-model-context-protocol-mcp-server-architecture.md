@@ -205,7 +205,7 @@ public interface Capability<T> {
         "-Dstdout.encoding=UTF-8",
         "-Dstderr.encoding=UTF-8",
         "-jar",
-        "/Users/yorsild/AI/Orca/migGithub/MyMcpServer/target/mcp-server-example-1.0.0.jar"
+        "/opt/mcp/mcp-server-example-1.0.0.jar"
       ]
     }
   }

@@ -142,8 +142,8 @@ STT를 통해 변환된 텍스트는 `ChatGptService`로 전달됩니다. 별도
 #!/bin/bash
 set -e
 
-TARGET="yorsild@192.168.0.239"
-REMOTE_DIR="/home/yorsild/AiSpeaker4"
+TARGET="pi@192.0.2.50"
+REMOTE_DIR="/home/pi/AiSpeaker4"
 
 # 1. 대용량 GGML AI 모델 바이너리(models/)와 로컬 시크릿(config.properties)은 보존하면서 변경된 Java 소스만 고속 증분 동기화
 rsync -avz --delete \
@@ -155,7 +155,7 @@ rsync -avz --delete \
 
 # 2. 타겟 보드(ARM64)에서 네이티브 증분 빌드 및 systemd 데몬 재시작
 ssh ${TARGET} << 'EOF'
-  cd /home/yorsild/AiSpeaker4
+  cd /home/pi/AiSpeaker4
   mvn compile package -DskipTests
   sudo systemctl restart aispeaker.service
   sudo systemctl status aispeaker.service --no-pager

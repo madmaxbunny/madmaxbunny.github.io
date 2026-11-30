@@ -55,7 +55,7 @@ sudo chmod -R 755 $GITLAB_HOME
 
 ```bash
 docker run --detach \
-  --hostname gitlab.devlion.org \
+  --hostname gitlab.example.com \
   --publish 443:443 \
   --publish 80:80 \
   --publish 8022:22 \
@@ -89,10 +89,10 @@ docker exec -it gitlab grep 'Password:' /etc/gitlab/initial_root_password
 
 ```ruby
 # /srv/gitlab/config/gitlab.rb
-external_url 'https://gitlab.devlion.org'
+external_url 'https://gitlab.example.com'
 
 # 앞단 리버스 프록시 IP 신뢰 설정 (X-Forwarded-For 헤더 보존)
-gitlab_rails['trusted_proxies'] = ['10.1.2.3']
+gitlab_rails['trusted_proxies'] = ['192.0.2.30']
 
 # 외부 프록시가 SSL을 종료하고 80 포트로 전달하므로 내장 Nginx는 HTTP 80만 리스닝
 web_server['external_users'] = ['www-data']
@@ -108,30 +108,30 @@ nginx['listen_https'] = false
 ```ruby
 # /srv/gitlab/config/gitlab.rb
 gitlab_rails['smtp_enable'] = true
-gitlab_rails['smtp_address'] = "10.1.2.3"
+gitlab_rails['smtp_address'] = "192.0.2.30"
 gitlab_rails['smtp_port'] = 25
-gitlab_rails['smtp_domain'] = "devlion.org"
+gitlab_rails['smtp_domain'] = "example.com"
 gitlab_rails['smtp_enable_starttls_auto'] = true
 gitlab_rails['smtp_tls'] = false
 gitlab_rails['smtp_openssl_verify_mode'] = 'none' # 사설 인증서 검증 오류 방지
 
-gitlab_rails['gitlab_email_from'] = 'admin@devlion.org'
+gitlab_rails['gitlab_email_from'] = 'admin@example.com'
 gitlab_rails['gitlab_email_display_name'] = 'GitLab System Manager'
-gitlab_rails['gitlab_email_reply_to'] = 'noreply@devlion.org'
+gitlab_rails['gitlab_email_reply_to'] = 'noreply@example.com'
 ```
 
 설정 변경 후에는 반드시 `gitlab-ctl reconfigure`를 실행하고, `gitlab-rails console`을 통해 SMTP 연결과 발송 여부를 즉시 검증합니다.
 
 ```bash
 # 1. SMTP 포트 방화벽 오픈 여부 사전 테스트
-nc -vz 10.1.2.3 25
+nc -vz 192.0.2.30 25
 
 # 2. GitLab 설정 재적용
 docker exec -it gitlab gitlab-ctl reconfigure
 
 # 3. Rails 콘솔에서 테스트 메일 즉시 발송 검증
 docker exec -it gitlab gitlab-rails console
-> Notify.test_email('engineer@devlion.org', 'GitLab SMTP 연동 테스트', 'SMTP 릴레이 설정 검증 메일입니다.').deliver_now
+> Notify.test_email('engineer@example.com', 'GitLab SMTP 연동 테스트', 'SMTP 릴레이 설정 검증 메일입니다.').deliver_now
 ```
 
 ---
