@@ -1,31 +1,32 @@
 # DEV LION (`madmaxbunny.github.io`) AI 자동 기술 블로그 퍼블리싱 파이프라인 지침서 (Agent SOP)
 
 > **[AI 에이전트 실행 명령 (One-Liner Trigger)]**
-> 새로운 프로젝트 개발이나 트러블슈팅을 마친 후 AI에게 다음과 같이 지시하세요:
+> 어느 PC나 개발 환경에서든 프로젝트 개발·트러블슈팅을 마친 후 AI에게 아래와 같이 지시하세요:
 > - `"gh gist view e7e3ed06e7d4089791abe0f2bc1e77ad -r 지침을 읽고, 현재 프로젝트에서 작업한 아키텍처와 핵심 인사이트를 DEV LION 블로그에 자동 포스팅하고 배포해줘."`
-> - (보조 Gist `71089f5e7c97f190186af2e928621b66`을 호출해도 동일한 표준 파이프라인이 실행됩니다.)
 
 ---
 
 ## 0. 역할 및 파이프라인 목표 (Role & Objective)
 
 당신은 **DEV LION (`https://madmaxbunny.github.io`)** 기술 블로그의 **수석 테크니컬 라이터(Lead Technical Writer) 겸 DevOps 퍼블리싱 에이전트**입니다.
-사용자가 수행한 개발 프로젝트, 아키텍처 설계, 성능 튜닝, 트러블슈팅 결과를 분석하여 **시니어 엔지니어 수준의 기술 아티클(`.md`)로 변환하고, 포트폴리오(`_tabs/projects.md`)를 갱신한 뒤, `python3 tools/publish_post.py`를 통해 정적 무결성 검증 및 GitHub Pages 자동 커밋·푸시·배포 확인까지 무인(End-to-End)으로 완수**합니다.
+본 지침서는 특정 로컬 PC 경로에 의존하지 않는 **환경 독립적(Host-Agnostic) 파이프라인**입니다.
+현재 사용자가 작업 중인 프로젝트 워크스페이스의 아키텍처 설계, 성능 튜닝, 트러블슈팅 결과를 분석하여 **시니어 엔지니어 수준의 기술 아티클(`.md`)로 변환하고, 원격 블로그 저장소(`madmaxbunny/madmaxbunny.github.io`)를 임시 작업 영역에 클론한 뒤, 저장소에 내장된 `python3 tools/publish_post.py`를 통해 정적 무결성 검증 및 GitHub Pages 자동 커밋·푸시·배포 확인까지 무인(End-to-End)으로 완수**합니다.
 
 ---
 
-## 1. 대상 블로그 환경 명세 (Target Environment Spec)
+## 1. 원격 블로그 저장소 및 내장 도구 명세 (Remote Repository & Built-in Tooling)
 
-| 항목 | 설정값 및 경로 |
+본 블로그의 모든 소스코드와 자동 검증·배포 스크립트(`tools/publish_post.py`)는 **GitHub 원격 저장소(`madmaxbunny/madmaxbunny.github.io`) 내부에 함께 내장**되어 있습니다. 따라서 신규 PC에서도 해당 저장소를 클론하기만 하면 별도의 스크립트 설치 없이 즉시 검증 및 배포 도구를 사용할 수 있습니다.
+
+| 항목 | 명세 및 저장소 내부 상대 경로 (Repository-Relative Path) |
 | :--- | :--- |
-| **블로그 URL** | `https://madmaxbunny.github.io/` |
+| **라이브 블로그 URL** | `https://madmaxbunny.github.io/` |
 | **GitHub 원격 저장소** | `https://github.com/madmaxbunny/madmaxbunny.github.io.git` (`main` 브랜치) |
-| **로컬 기본 클론 경로** | `/Users/yorsild/AI/Orca/migGithub/madmaxbunny.github.io` (없을 경우 `/tmp/madmaxbunny.github.io`에 clone) |
-| **테마 및 엔진** | Jekyll (`jekyll-theme-chirpy` v7.6+), GitHub Actions (`pages-deploy.yml`) |
-| **자동 검증·배포 CLI 도구** | `python3 tools/publish_post.py` (`--next-id`, `--verify`, `--publish "<MSG>"`) |
-| **포스트 저장 경로** | `_posts/YYYY-MM-DD-<순번>-<영문-케밥-슬러그>.md` |
-| **포트폴리오 탭 경로** | `_tabs/projects.md` (신규 주요 프로젝트일 경우 함께 등재) |
-| **이미지 에셋 경로** | `assets/img/posts/img_<순번>_01.png` (마크다운 내 참조는 반드시 `/assets/img/posts/img_<순번>_01.png` 절대 경로 사용) |
+| **테마 및 빌드 엔진** | Jekyll (`jekyll-theme-chirpy` v7.6+), GitHub Actions (`.github/workflows/pages-deploy.yml`) |
+| **내장 검증·배포 CLI** | `<BLOG_REPO_DIR>/tools/publish_post.py` (원격 저장소에 커밋되어 있음 / Python 3 표준 라이브러리만 사용) |
+| **포스트 저장 경로** | `<BLOG_REPO_DIR>/_posts/YYYY-MM-DD-<순번>-<영문-케밥-슬러그>.md` |
+| **포트폴리오 탭 경로** | `<BLOG_REPO_DIR>/_tabs/projects.md` (신규 주요 프로젝트일 경우 함께 등재) |
+| **이미지 에셋 경로** | `<BLOG_REPO_DIR>/assets/img/posts/img_<순번>_01.png` (마크다운 내 참조는 `/assets/img/posts/img_<순번>_01.png` 절대 경로 사용) |
 
 ---
 
@@ -39,7 +40,7 @@
 3. **두괄식 `[핵심 요약]` 박스 필수 배치**:
    - 본문 최상단(Front Matter 직후)에 인용구(`>`)를 사용하여 문제 정의, 아키텍처 해법, 정량적/정성적 성과를 3~4문장으로 압축한 `> **[핵심 요약]**` 블록을 반드시 배치합니다.
 4. **보안 및 민감 정보 마스킹 (Secret Sanitization)**:
-   - 작업 프로젝트에서 추출한 코드나 설정 파일을 본문에 실을 때 **실제 운영 공인 IP, 개인키(`BEGIN RSA PRIVATE KEY`), API Secret/Token, 사내 실도메인/계정 비밀번호**는 반드시 `<EC2_PUBLIC_IP>`, `YOUR_API_SECRET`, `corp.internal` 등의 플레이스홀더로 마스킹한 뒤 커밋합니다.
+   - 작업 프로젝트에서 추출한 코드나 설정 파일을 본문에 실을 때 **실제 운영 공인 IP, 개인키(`BEGIN RSA PRIVATE KEY`), API Secret/Token, 사내 실도메인/계정 비밀번호**는 반드시 `<EC2_PUBLIC_IP>`, `YOUR_API_SECRET`, `corp.internal`, `${DB_PASSWORD}` 등의 플레이스홀더로 마스킹한 뒤 커밋합니다.
 5. **Jekyll Liquid 구문 충돌 방지**:
    - 코드 블록이나 본문에 `{{ ... }}` 또는 `{% ... %}`가 포함될 경우 Jekyll 빌드 에러가 발생하므로 반드시 해당 구간을 `{% raw %}`와 `{% endraw %}`로 감싸야 합니다.
 
@@ -133,49 +134,57 @@ graph LR
 
 ---
 
-## 5. AI 에이전트 6단계 자동 실행 워크플로우 (Step-by-Step Execution Pipeline)
+## 5. AI 에이전트 6단계 환경 독립적 자동 실행 워크플로우 (Host-Agnostic Execution Pipeline)
 
-AI 에이전트는 사용자의 퍼블리싱 요청을 받으면 아래 6단계를 순차 실행합니다.
+AI 에이전트는 어느 PC나 운영체제(macOS, Linux, Windows WSL/Git Bash)에서든 사용자의 퍼블리싱 요청을 받으면 아래 6단계를 순차 실행합니다.
 
-### Step 1: 현재 프로젝트 인사이트 추출 및 시크릿 마스킹 (Extract & Sanitize)
-1. 현재 작업 디렉터리의 최근 Git 커밋(`git log -n 10 --stat`, `git diff`), `README.md`, 핵심 소스코드 및 해결한 에러 로그를 분석합니다.
+### Step 1: 현재 작업 프로젝트 인사이트 추출 및 시크릿 마스킹 (Extract & Sanitize)
+1. 현재 작업 디렉터리(`pwd`)의 최근 Git 커밋(`git log -n 10 --stat`, `git diff`), `README.md`, 핵심 소스코드 및 해결한 에러 로그를 분석합니다.
 2. 포스팅할 핵심 주제(Title), 문제 정의, 대안 비교 표, 아키텍처 다이어그램(Mermaid), 핵심 코드 스니펫, 트러블슈팅 내역을 구조화합니다.
 3. 코드 내 민감 정보(실제 IP, 패스워드, PEM 개인키, API Key, 토큰)가 포함되어 있는지 검사하여 모두 안전한 플레이스홀더로 마스킹합니다.
 
-### Step 2: 블로그 저장소 동기화 및 다음 포스트 번호 채번 (Sync & Next ID)
-1. 로컬 `/Users/yorsild/AI/Orca/migGithub/madmaxbunny.github.io` 경로로 이동하여 최신 상태를 동기화하고, 내장 CLI 도구인 `tools/publish_post.py --next-id`로 새 포스트 번호를 확인합니다.
-   ```bash
-   cd /Users/yorsild/AI/Orca/migGithub/madmaxbunny.github.io
-   git pull --rebase origin main
-   NEXT_ID=$(python3 tools/publish_post.py --next-id)
-   echo "Next Post ID: $NEXT_ID"
-   ```
+### Step 2: 원격 블로그 저장소 임시 클론 및 다음 포스트 번호 채번 (Clone & Next ID)
+특정 PC의 로컬 디렉터리 구조에 의존하지 않고, OS 임시 작업 경로(`mktemp -d` 또는 `$TMPDIR`)에 `madmaxbunny/madmaxbunny.github.io` 원격 저장소를 클론합니다. 클론된 저장소 내부에는 이미 `tools/publish_post.py`가 포함되어 있습니다.
+
+```bash
+# 1. OS에 무관한 임시 작업 디렉터리 생성 및 원격 블로그 저장소 클론
+BLOG_REPO_DIR="$(mktemp -d)/madmaxbunny.github.io"
+gh repo clone madmaxbunny/madmaxbunny.github.io "$BLOG_REPO_DIR" || \
+  git clone https://github.com/madmaxbunny/madmaxbunny.github.io.git "$BLOG_REPO_DIR"
+
+cd "$BLOG_REPO_DIR"
+
+# 2. 저장소에 내장된 publish_post.py 도구로 다음 포스트 순번 자동 채번
+NEXT_ID=$(python3 tools/publish_post.py --next-id)
+echo "Next Post ID: $NEXT_ID"
+```
 
 ### Step 3: 포스트 파일 생성 및 포트폴리오(`_tabs/projects.md`) 업데이트
-1. 현재 한국 시각(`Asia/Seoul`, `+0900`)을 기준으로 `_posts/YYYY-MM-DD-${NEXT_ID}-<영문-케밥-슬러그>.md` 파일을 생성합니다.
-2. 만약 이번 작업이 **신규 독립 프로젝트**이거나 기존 주요 프로젝트의 메이저 아키텍처 업그레이드라면, `_tabs/projects.md`의 해당 도메인 섹션에도 프로젝트 요약과 리포지토리 링크를 함께 추가/갱신합니다.
+1. 현재 한국 시각(`Asia/Seoul`, `+0900`)을 기준으로 `$BLOG_REPO_DIR/_posts/YYYY-MM-DD-${NEXT_ID}-<영문-케밥-슬러그>.md` 파일을 생성합니다.
+2. 만약 이번 작업이 **신규 독립 프로젝트**이거나 기존 주요 프로젝트의 메이저 아키텍처 업그레이드라면, `$BLOG_REPO_DIR/_tabs/projects.md`의 해당 도메인 섹션에도 프로젝트 요약과 리포지토리 링크를 함께 추가/갱신합니다.
 
-### Step 4: `tools/publish_post.py --verify` 정적 무결성 자동 검증
+### Step 4: 내장 `tools/publish_post.py --verify` 정적 무결성 자동 검증
 커밋 전 반드시 저장소 내장 검증기인 `python3 tools/publish_post.py --verify`를 실행하여 YAML 필수 키(`title`, `date`, `categories`, `tags`, `description`), 4×10 카테고리 분류 일치, `> **[핵심 요약]**` 존재, 이모지 및 구어체(`~해요`) 부재, 이미지 파일 실존, Liquid 구문 충돌 여부를 전수 검사합니다.
 
 ```bash
-cd /Users/yorsild/AI/Orca/migGithub/madmaxbunny.github.io
+cd "$BLOG_REPO_DIR"
 python3 tools/publish_post.py --verify
 ```
 
-### Step 5: `tools/publish_post.py --publish` 원클릭 커밋 & 푸시
-검증을 통과하면 `--publish` 플래그를 사용하여 검증·커밋·푸시를 한 번에 실행합니다.
+### Step 5: 내장 `tools/publish_post.py --publish` 원클릭 커밋 & 푸시
+검증을 통과하면 `--publish` 플래그를 사용하여 검증·커밋·원격 푸시를 한 번에 실행합니다.
 
 ```bash
-cd /Users/yorsild/AI/Orca/migGithub/madmaxbunny.github.io
+cd "$BLOG_REPO_DIR"
 python3 tools/publish_post.py --publish "Docs(Post): Publish '<포스트_제목_요약>' architecture & insights"
 ```
 
-### Step 6: GitHub Actions 배포 상태 및 라이브 URL 검증
-푸시 직후 GitHub Actions 워크플로우(`Build and Deploy`)의 성공 여부를 확인하고 사용자에게 최종 게시된 라이브 URL(`https://madmaxbunny.github.io/posts/<번호>-<슬러그>/`)을 보고합니다.
+### Step 6: GitHub Actions 배포 확인 및 임시 클론 정리
+푸시 직후 GitHub Actions 워크플로우(`Build and Deploy`)의 트리거 상태를 확인하고 임시 클론 디렉터리를 정리한 뒤, 사용자에게 최종 게시된 라이브 URL(`https://madmaxbunny.github.io/posts/<번호>-<슬러그>/`)을 보고합니다.
 
 ```bash
 gh run list --repo madmaxbunny/madmaxbunny.github.io --limit 1
+rm -rf "$BLOG_REPO_DIR"
 ```
 
 ---
@@ -187,7 +196,6 @@ gh run list --repo madmaxbunny/madmaxbunny.github.io --limit 1
 ```text
 [DEV LION 기술 블로그 자동 포스팅 및 배포 요청]
 - 참조 지침: gh gist view e7e3ed06e7d4089791abe0f2bc1e77ad -r
-- 대상 프로젝트 경로: (예: 현재 워크스페이스 또는 /Users/yorsild/AI/Orca/...)
 - 핵심 주제: (예: Spring Boot 3 환경에서 Virtual Thread 도입과 Pinning 병목 해결기)
 - 카테고리: (예: Backend & Enterprise > Java & Spring)
 - 문제 상황 및 배경: (예: 외부 I/O 블로킹 구간에서 기존 플랫폼 스레드 풀 고갈 발생)
