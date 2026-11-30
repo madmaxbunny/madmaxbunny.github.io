@@ -81,3 +81,11 @@ mermaid: true
 - **핵심 아키텍처 및 성과**:
   - 서드파티 앱 설치가 제한된 Galaxy Fit3 스마트밴드의 기본 **미디어 컨트롤러(`MediaSession`)**와 **알림 액션(`Notification.Action`)**을 역발상으로 활용하여, 손목에서 Play/Pause/Next/Prev/Volume 버튼만으로 다중 IoT 슬롯의 2D 매트릭스 `(slotIndex, levelIndex)`를 제어하고 메타데이터 전광판으로 실시간 상태를 피드백하는 브릿지 아키텍처를 구현했습니다.
   - GitHub Releases API와 `PackageInstaller`를 연동한 자체 인앱 업데이트 파이프라인 및 FCM 토큰 등록 모듈을 내장했습니다.
+
+### 4.2 SafeEarpick — 위험 권한 없는 순수 Kotlin 무선 이어픽 뷰어
+- **Repository**: [github.com/madmaxbunny/SafeEarpick](https://github.com/madmaxbunny/SafeEarpick)
+- **Tech Stack**: `Kotlin`, `Android SDK 35` (`minSdk 26`), `UDP DatagramSocket`, `ConnectivityManager`, `MediaStore`, `Material 3`
+- **핵심 아키텍처 및 성과**:
+  - 2달러대 무선 비주얼 이어픽의 불투명한 중국산 벤더 앱을 대체하기 위해, 로컬 AP 안의 UDP JPEG 수신만 남긴 순수 Kotlin 뷰어로 재구현했습니다.
+  - 인터넷 capability를 제거한 Wi-Fi 요청으로 프로세스를 오프라인 AP에 고정하고, `BekenTxin`과 `ViiBeken` 헤더를 자동 판별합니다. G-센서 포트 `52219`를 세션 동안 유지해 약 1분 내 펌웨어 종료를 막습니다.
+  - 위험 런타임 권한 0개, 네이티브 `.so` 0개, AndroidX 직접 의존성 3종으로 통신 범위를 기기 AP 안으로 한정했습니다. 사진 저장은 사용자가 셔터를 누를 때만 `MediaStore`로 수행합니다.
